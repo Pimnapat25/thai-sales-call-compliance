@@ -1,0 +1,30 @@
+# Frozen WangchanBERTa CLS embeddings + one classifier per label (MultiOutputClassifier).
+task: classical
+seed: 42
+data:
+  labels_csv: data/raw/train.csv
+  transcripts_csv: outputs/transcripts/train_pathumma.csv
+  test_transcripts_csv: outputs/transcripts/test_pathumma.csv
+  text_column: text
+  val_fraction: 0.1
+encoder:
+  model: airesearch/wangchanberta-base-att-spm-uncased
+  max_length: 512
+  batch_size: 8
+classifiers:
+  - logistic_regression
+  - random_forest
+  - gradient_boosting
+  - decision_tree
+  - naive_bayes
+  - svm_linear
+  - xgboost
+  - catboost
+  - lightgbm
+rules:
+  greeting_keyword: "สวัสดี"     # overrides the greeting label at prediction time; null to disable
+output_dir: outputs/embed_classical
+dry_run:
+  n_rows: 24
+  val_fraction: 0.25
+  classifiers: [logistic_regression, decision_tree]

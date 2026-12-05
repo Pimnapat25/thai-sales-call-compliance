@@ -1,0 +1,45 @@
+# Fine-tune openai/whisper-large-v3 on FLEURS th_th train with ESC-50 noise mixed in.
+task: whisper
+seed: 42
+model: openai/whisper-large-v3
+language: thai
+data:
+  fleurs: [google/fleurs, th_th]
+  esc50_dir: data/ESC-50          # git clone https://github.com/karolpiczak/ESC-50
+  add_noise: true
+  min_snr_db: 5
+  max_snr_db: 20
+  eval_split: validation          # the original run used `test` here; see README
+train_args:
+  per_device_train_batch_size: 16
+  per_device_eval_batch_size: 8
+  gradient_accumulation_steps: 1
+  learning_rate: 1.0e-5
+  warmup_steps: 500
+  max_steps: 1000
+  gradient_checkpointing: true
+  fp16: true
+  eval_strategy: steps
+  eval_steps: 100
+  save_steps: 1000
+  logging_steps: 25
+  generation_max_length: 225
+  load_best_model_at_end: true
+output_dir: outputs/whisper_large_v3_fleurs_noise
+dry_run:
+  n_train: 4
+  n_eval: 2
+  train_args:
+    per_device_train_batch_size: 2
+    per_device_eval_batch_size: 2
+    learning_rate: 1.0e-4
+    max_steps: 2
+    eval_strategy: steps
+    eval_steps: 2
+    save_steps: 2
+    logging_steps: 1
+    generation_max_length: 8
+    load_best_model_at_end: false
+    use_cpu: true
+    fp16: false
+    gradient_checkpointing: false

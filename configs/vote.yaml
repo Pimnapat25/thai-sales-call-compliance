@@ -1,0 +1,10 @@
+# Majority vote over prediction files (id + six boolean label columns each).
+seed: 42
+inputs:
+  - outputs/predictions/test_embed_classical.csv
+  - outputs/predictions/test_multitask.csv
+  - outputs/predictions/test_gemma3.csv
+output_csv: outputs/predictions/test_vote.csv
+dry_run:
+  n_files: 3
+  n_rows: 10

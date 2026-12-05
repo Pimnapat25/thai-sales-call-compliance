@@ -1,0 +1,29 @@
+# Speech-to-text for the competition audio (inference only, no training).
+seed: 42
+data:
+  calls_csv: data/raw/test.csv          # needs an `id` column; audio is <audio_dir>/<id>.wav
+  audio_dir: data/raw/speechs/test
+  output_csv: outputs/transcripts/test_pathumma.csv
+asr:
+  backend: hf_pipeline                  # hf_pipeline | faster_whisper
+  model: nectec/Pathumma-whisper-th-large-v3
+  # faster_whisper backend: PogusTheWhisper/Faster-Pathumma-whisper-th-large-v3-ct2
+  language: th
+  chunk_s: 30
+  overlap_s: 2
+  max_new_tokens: 220
+preprocess:
+  method: enhance                       # none | enhance | dynamic_denoise
+postprocess:
+  max_repeats: 2
+  spell_correct: false
+  replacements:                         # recurring confusions seen in the transcripts
+    "สะดุด": "สะดวก"
+    "ที่ศึกษา": "ที่ปรึกษา"
+    "ทำการเงิน": "ทางการเงิน"
+dry_run:
+  n_calls: 2
+  seconds: 3
+  chunk_s: 2
+  overlap_s: 0.5
+  max_new_tokens: 5

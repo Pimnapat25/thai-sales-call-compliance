@@ -1,0 +1,27 @@
+# Shared WangchanBERTa encoder + 6 MLP heads, pos_weight BCE, per-label thresholds.
+task: multitask
+seed: 42
+data:
+  labels_csv: data/raw/train.csv
+  transcripts_csv: outputs/transcripts/train_pathumma.csv
+  test_transcripts_csv: outputs/transcripts/test_pathumma.csv
+  text_column: text
+  val_fraction: 0.2
+encoder:
+  model: airesearch/wangchanberta-base-att-spm-uncased   # FacebookAI/xlm-roberta-large was also tried
+  max_length: 512
+  freeze: true            # runs were made both frozen and fully fine-tuned
+head:
+  hidden_dim: 512
+  dropout: 0.3
+train:
+  epochs: 50
+  batch_size: 16
+  lr: 2.0e-5
+output_dir: outputs/multitask_wangchanberta
+dry_run:
+  n_rows: 24
+  max_length: 32
+  epochs: 1
+  batch_size: 4
+  max_steps: 2

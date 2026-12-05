@@ -1,0 +1,31 @@
+# Zero-shot transcript clean-up with Qwen3-4B (thinking on, only the final answer kept).
+seed: 42
+step: correct
+data:
+  input_csv: outputs/transcripts/test_pathumma.csv
+  text_column: text
+  output_csv: outputs/transcripts/test_pathumma_qwen3.csv
+llm:
+  model: Qwen/Qwen3-4B
+  load_in_4bit: false
+  template_kwargs:
+    enable_thinking: true
+  generate:
+    max_new_tokens: 1024
+    do_sample: true
+    temperature: 0.7
+    top_p: 0.9
+    repetition_penalty: 1.05
+prompt:
+  system: null
+  user: |-
+    คุณคือผู้เชี่ยวชาญด้านภาษาไทย ช่วยปรับข้อความต่อไปนี้ให้ถูกต้องตามหลักไวยากรณ์ และแบ่งประโยคให้เหมาะสมด้วย:
+
+    {text}
+
+    กรุณาตอบกลับด้วยข้อความที่แก้ไขแล้วเท่านั้น:
+dry_run:
+  n_calls: 2
+  generate:
+    max_new_tokens: 8
+    do_sample: false
