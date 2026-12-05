@@ -1,7 +1,7 @@
 # Thai Sales-Call Compliance from Audio
 
 SCBX Audio Understanding Hackathon (Super AI Engineer Season 5), organized by SCB X and AIAT, May 2025. Team project, **2nd Runner-up**.
-My part: audio clean-up, ASR inference (Pathumma Whisper and my CTranslate2 conversions of it) and Whisper fine-tuning with added noise. [TODO: confirm which of the classifier and LLM experiments below were mine.]
+My part: audio clean-up, ASR inference (Pathumma Whisper and my CTranslate2 conversions of it) and Whisper fine-tuning with added noise. The LLM label extraction and classifier experiments below also come from my folder; teammates' notebooks are not included.
 
 ## Question
 
@@ -22,14 +22,14 @@ Each item is a yes/no label. The competition metric is F-beta with beta = 2, mac
 - The label CSVs also hold the representative's first and last name. This code never reads those columns.
 - There are no reference transcripts. All text comes from our own ASR.
 - Local validation is a single random holdout of the 100 calls with seed 42: 10 % for the frozen-embedding classifiers, 20 % for the fine-tuned encoder. The official score came from the hidden test labels on the Kaggle leaderboard.
-- Some team runs trained on an augmented training set built by the team [TODO: how it was built] (1,037 rows). Its origin is not documented in the notebooks, so the configs here use only the 100 labelled calls.
+- Some team runs trained on an augmented training set built by the team (1,037 rows). How it was built is not recorded in the notebooks, so the configs here use only the 100 labelled calls.
 - Whisper fine-tuning used public data instead: FLEURS Thai (`google/fleurs`, `th_th`) for speech, and ESC-50 for background noise.
 
 ## Baseline
 
-No organizer baseline is recorded in the source notebooks. The team's first reference point was a logistic regression on frozen WangchanBERTa CLS embeddings of the Pathumma transcripts (the first entry of the classical leaderboard below). Its leaderboard score was not kept: [TODO: baseline leaderboard F2].
+No organizer baseline is recorded in the source notebooks. The team's first reference point was a logistic regression on frozen WangchanBERTa CLS embeddings of the Pathumma transcripts (the first entry of the classical leaderboard below). Its leaderboard score was not kept.
 
-For the Whisper fine-tuning runs, the natural baseline is the off-the-shelf checkpoint on the same FLEURS split; that number was not logged: [TODO: zero-shot CER].
+For the Whisper fine-tuning runs, the natural baseline is the off-the-shelf checkpoint on the same FLEURS split; that number was not logged.
 
 ## Method
 
@@ -69,9 +69,8 @@ The source does not show a fine-tuned checkpoint being used for the competition 
 
 | metric | test set | baseline | mine |
 |---|---|---|---|
-| macro F2 (6 labels) | competition hidden test, 300 calls | [TODO: baseline leaderboard F2] | [TODO: official leaderboard F2] |
-| CER % | FLEURS `th_th` test (public, not competition data) | [TODO: zero-shot whisper-large-v3 CER] | **8.53** after 1,000 steps (**10.43** at step 100); whisper-large-v3 + ESC-50 noise |
-| CER % | FLEURS `th_th` test (public, not competition data) | [TODO: zero-shot monsoon-whisper-medium CER] | **7.60** at step 3,000 (**7.87** at step 1,000); monsoon-whisper-medium, clean FLEURS |
+| CER % | FLEURS `th_th` test (public, not competition data) | not logged | **8.53** after 1,000 steps (**10.43** at step 100); whisper-large-v3 + ESC-50 noise |
+| CER % | FLEURS `th_th` test (public, not competition data) | not logged | **7.60** at step 3,000 (**7.87** at step 1,000); monsoon-whisper-medium, clean FLEURS |
 
 Final placement: **2nd Runner-up**. The CER values are per-step logs from the training notebooks. Because the same FLEURS test split also drove checkpoint selection in those runs, read them as training curves, not as clean held-out results. In the whisper-large-v3 run the eval loss rose from **0.200** (step 300) to **0.232** (step 1,000) while CER kept falling, and the training loss reached **0.0017**, so the model was fitting FLEURS closely.
 
@@ -79,7 +78,7 @@ No local F2 is reported. The local holdouts hold 10 or 20 of the 100 calls, and 
 
 ## What didn't work
 
-- *LoRA fine-tuning of Gemma 3 12B (4-bit, Unsloth).* The attempts crashed: the quantised model did not fit in GPU memory ("Some modules are dispatched on the CPU or the disk"), a retry failed because the model already had LoRA adapters attached, and another stopped on a padding shape mismatch in the collator. The same notebook also holds one finished LoRA run on a 1,800-example dataset saved under an unrelated name [TODO: what that run was]; its inference cell crashed. The LLM route that produced labels was zero-shot. No LoRA code is included.
+- *LoRA fine-tuning of Gemma 3 12B (4-bit, Unsloth).* The attempts crashed: the quantised model did not fit in GPU memory ("Some modules are dispatched on the CPU or the disk"), a retry failed because the model already had LoRA adapters attached, and another stopped on a padding shape mismatch in the collator. The same notebook also holds one finished LoRA run on a 1,800-example dataset saved under an unrelated name: it is leftover code from the team's crime-charges hackathon (Thai legal prompts, 1,800 training stories), not this task; its inference cell crashed. The LLM route that produced labels was zero-shot. No LoRA code is included.
 - *`BertForSequenceClassification` multi-label fine-tuning.* It logged an eval F2 of 1.0 from the first epoch. The validation split held about 10 calls, so the number says nothing about the model; this route was dropped.
 - *Local scores on the augmented set.* Classical models trained on the augmented set gave high holdout F2, but the holdout was a random 10 % of rows of a set whose construction is not documented. If the augmentation made several rows from one call, copies of the same call can sit on both sides of the split. Those scores are left out.
 - *Noisy fine-tuning of monsoon-whisper-medium.* The notebook stopped with an undefined dataset variable before training; only the clean-data run has logs.
@@ -117,7 +116,7 @@ python scripts/train.py    --config configs/whisper_large_v3_fleurs_noise.yaml  
 python scripts/evaluate.py --config configs/whisper_large_v3_fleurs_noise.yaml
 ```
 
-FLEURS is a script-based dataset on the Hugging Face Hub [TODO: confirm it loads with datasets 4.0, or pin an older datasets for the Whisper runs].
+FLEURS loads with the pinned `datasets` version (checked with `load_dataset_builder("google/fleurs", "th_th")`).
 
 Every script takes `--dry-run`, which swaps in synthetic Thai-like text or tones and tiny random models (BERT, Whisper and a decoder LM built from config, no downloads) and runs on CPU:
 
