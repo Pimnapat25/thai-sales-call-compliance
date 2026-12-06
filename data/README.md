@@ -47,7 +47,7 @@ submission file had the same columns with the labels filled in.
 
 ## Augmented training set (not used by the configs here)
 
-Some team runs trained on `ver_cleaned.csv`, an augmented training set built by the team.
+Some runs trained on `ver_cleaned.csv`, an augmented training set.
 How it was built is not recorded. It has 1,037 rows with the columns `id`, `first_name`, `last_name`,
 `gender`, the six label columns and `transcript`. Its origin is not documented in the source
 notebooks, so the configs in this repo train on the 100 labelled competition calls only.

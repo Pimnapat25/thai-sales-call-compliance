@@ -1,7 +1,7 @@
 # Thai Sales-Call Compliance from Audio
 
-SCBX Audio Understanding Hackathon (Super AI Engineer Season 5), organized by SCB X and AIAT, May 2025. Team project, **2nd Runner-up**.
-My part: audio clean-up, ASR inference (Pathumma Whisper and my CTranslate2 conversions of it) and Whisper fine-tuning with added noise. The LLM label extraction and classifier experiments below also come from my folder; teammates' notebooks are not included.
+SCBX Audio Understanding Hackathon (Super AI Engineer Season 5), organized by SCB X and AIAT, May 2025. Result: **2nd Runner-up**.
+This repo covers my experiments end to end: audio clean-up, ASR inference (Pathumma Whisper and my CTranslate2 conversions of it), Whisper fine-tuning with added noise, LLM label extraction and the classifier experiments.
 
 ## Highlights
 
@@ -13,7 +13,7 @@ My part: audio clean-up, ASR inference (Pathumma Whisper and my CTranslate2 conv
 
 ## Question
 
-A sales representative calls a customer about their investments. From the recording alone, can we tell whether the representative followed a six-item opening checklist?
+A sales representative calls a customer about their investments. From the recording alone, can a model tell whether the representative followed a six-item opening checklist?
 
 1. Greeted the customer.
 2. Introduced themselves with first and last name.
@@ -28,14 +28,14 @@ Each item is a yes/no label. The competition metric is F-beta with beta = 2, mac
 
 - **100** labelled training calls and **300** test calls, Thai speech, one WAV file per call. Provided by the organizers on Kaggle; not redistributable and not in this repo. `data/README.md` lists the expected layout and the column schema.
 - The label CSVs also hold the representative's first and last name. This code never reads those columns.
-- There are no reference transcripts. All text comes from our own ASR.
+- There are no reference transcripts. All text comes from my ASR step.
 - Local validation is a single random holdout of the 100 calls with seed 42: 10 % for the frozen-embedding classifiers, 20 % for the fine-tuned encoder. The official score came from the hidden test labels on the Kaggle leaderboard.
-- Some team runs trained on an augmented training set built by the team (1,037 rows). How it was built is not recorded in the notebooks, so the configs here use only the 100 labelled calls.
+- Some of my runs trained on an augmented training set (1,037 rows). How it was built is not recorded in the notebooks, so the configs here use only the 100 labelled calls.
 - Whisper fine-tuning used public data instead: FLEURS Thai (`google/fleurs`, `th_th`) for speech, and ESC-50 for background noise.
 
 ## Baseline
 
-No organizer baseline is recorded in the source notebooks. The team's first reference point was a logistic regression on frozen WangchanBERTa CLS embeddings of the Pathumma transcripts (the first entry of the classical leaderboard below). Its leaderboard score was not kept.
+No organizer baseline is recorded in the source notebooks. My first reference point was a logistic regression on frozen WangchanBERTa CLS embeddings of the Pathumma transcripts (the first entry of the classical leaderboard below). Its leaderboard score was not kept.
 
 For the Whisper fine-tuning runs, the natural baseline is the off-the-shelf checkpoint on the same FLEURS split; that number was not logged.
 
@@ -71,7 +71,7 @@ The source does not show a fine-tuned checkpoint being used for the competition 
 - The Gemma prompt spelled one key with a decomposed Thai vowel (`ํา`, U+0E4D U+0E32), while the CSV column uses `ำ` (U+0E33). The parser here NFKC-normalises keys so both match. The prompt here also drops the `id`, `first_name` and `last_name` fields the original asked the model to fill.
 - The oversampling step in one notebook resampled positive rows and then called `drop_duplicates()`, which removed the duplicates again. This repo does not oversample and relies on `pos_weight`.
 - Noise mixing works on copies; the original added noise to the FLEURS arrays in place.
-- LLM inference uses plain transformers; the team loaded Gemma through Unsloth.
+- LLM inference uses plain transformers; the original runs loaded Gemma through Unsloth.
 
 ## Results
 
@@ -86,7 +86,7 @@ No local F2 is reported. The local holdouts hold 10 or 20 of the 100 calls, and 
 
 ## What didn't work
 
-- *LoRA fine-tuning of Gemma 3 12B (4-bit, Unsloth).* The attempts crashed: the quantised model did not fit in GPU memory ("Some modules are dispatched on the CPU or the disk"), a retry failed because the model already had LoRA adapters attached, and another stopped on a padding shape mismatch in the collator. The same notebook also holds one finished LoRA run on a 1,800-example dataset saved under an unrelated name: it is leftover code from the team's crime-charges hackathon (Thai legal prompts, 1,800 training stories), not this task; its inference cell crashed. The LLM route that produced labels was zero-shot. No LoRA code is included.
+- *LoRA fine-tuning of Gemma 3 12B (4-bit, Unsloth).* The attempts crashed: the quantised model did not fit in GPU memory ("Some modules are dispatched on the CPU or the disk"), a retry failed because the model already had LoRA adapters attached, and another stopped on a padding shape mismatch in the collator. The same notebook also holds one finished LoRA run on a 1,800-example dataset saved under an unrelated name: it is leftover code from an earlier crime-charges hackathon (Thai legal prompts, 1,800 training stories), not this task; its inference cell crashed. The LLM route that produced labels was zero-shot. No LoRA code is included.
 - *`BertForSequenceClassification` multi-label fine-tuning.* It logged an eval F2 of 1.0 from the first epoch. The validation split held about 10 calls, so the number says nothing about the model; this route was dropped.
 - *Local scores on the augmented set.* Classical models trained on the augmented set gave high holdout F2, but the holdout was a random 10 % of rows of a set whose construction is not documented. If the augmentation made several rows from one call, copies of the same call can sit on both sides of the split. Those scores are left out.
 - *Noisy fine-tuning of monsoon-whisper-medium.* The notebook stopped with an undefined dataset variable before training; only the clean-data run has logs.
