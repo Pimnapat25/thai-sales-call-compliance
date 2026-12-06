@@ -3,6 +3,14 @@
 SCBX Audio Understanding Hackathon (Super AI Engineer Season 5), organized by SCB X and AIAT, May 2025. Team project, **2nd Runner-up**.
 My part: audio clean-up, ASR inference (Pathumma Whisper and my CTranslate2 conversions of it) and Whisper fine-tuning with added noise. The LLM label extraction and classifier experiments below also come from my folder; teammates' notebooks are not included.
 
+## Highlights
+
+- Audio to labels in one pipeline: noise reduction and band-pass clean-up, Thai ASR (Pathumma Whisper, plus my CTranslate2 conversions for faster inference), then **6** compliance labels per call.
+- Three labelling routes compared: zero-shot LLMs (Qwen3 transcript repair, Gemma 3 JSON extraction), frozen WangchanBERTa embeddings with **9** classical classifiers, and a multi-task encoder with per-label class weights and tuned thresholds.
+- Whisper fine-tuning with ESC-50 background noise mixed at 5-20 dB SNR: CER **8.53** on the public FLEURS Thai test set.
+- Majority-vote ensemble across approaches.
+- Fixes over the original notebooks: checkpoint selection on validation instead of test, a Thai Unicode key mismatch, and an oversampling bug.
+
 ## Question
 
 A sales representative calls a customer about their investments. From the recording alone, can we tell whether the representative followed a six-item opening checklist?
